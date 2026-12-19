@@ -110,7 +110,8 @@ git tag vx.y.z && git push --follow-tags
 
 The tag starts the `Release` workflow, which builds a universal macOS DMG and a
 Windows installer and opens a **draft** GitHub release with both attached —
-publish it by hand. Running the same workflow from the Actions tab builds
+publish it by hand. The release text lists the commit subjects since the
+previous tag, followed by the unsigned-build notice. Running the same workflow from the Actions tab builds
 nothing but workflow artifacts, which is how to check the packaging without
 cutting a tag.
 
@@ -118,5 +119,3 @@ Neither bundle is signed. The README tells users how to get past SmartScreen and
 Gatekeeper; if that ever changes, the install section is what has to be updated
 alongside the certificates.
 
-After publishing, check that the asset names in the README's install table still
-match what the workflow produced — they carry the version number.

@@ -14,8 +14,37 @@ permissions:
   contents: write
 
 jobs:
+  # The release text: the commits since the previous tag, then the unsigned
+  # notice. Computed once, so both bundles open the same release with it.
+  notes:
+    name: Release notes
+    runs-on: ubuntu-latest
+    outputs:
+      body: ${{ steps.notes.outputs.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: notes
+        shell: bash
+        run: |
+          # The first release has no previous tag: list everything.
+          previous=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          range=${previous:+$previous..}HEAD
+          {
+            echo 'body<<EOF_NOTES'
+            echo '## Changes'
+            echo
+            git log --no-merges --format='- %s' "$range"
+            echo
+            echo 'Zaapy is not code signed. On macOS, right-click the app and choose'
+            echo 'Open the first time; on Windows, click "More info" then "Run anyway".'
+            echo 'EOF_NOTES'
+          } >> "$GITHUB_OUTPUT"
+
   bundle:
     name: ${{ matrix.name }}
+    needs: notes
     strategy:
       fail-fast: false
       matrix:
@@ -60,9 +89,7 @@ jobs:
           # nothing; the step below then keeps the bundles instead.
           tagName: ${{ github.ref_type == 'tag' && 'v__VERSION__' || '' }}
           releaseName: Zaapy v__VERSION__
-          releaseBody: |
-            Zaapy is not code signed. On macOS, right-click the app and choose
-            Open the first time; on Windows, click "More info" then "Run anyway".
+          releaseBody: ${{ needs.notes.outputs.body }}
           # Reviewed by hand before it goes out.
           releaseDraft: true
           prerelease: false

@@ -22,13 +22,15 @@ Fonctionne sur **Windows** et **macOS**.
 
 ## Installation
 
-Téléchargez la dernière version sur la
-[page Releases](https://github.com/Miniluchi/zaapy/releases) :
+Téléchargez la
+[dernière version](https://github.com/Miniluchi/zaapy/releases/latest) :
 
-| Système | Fichier                                               |
-| ------- | ----------------------------------------------------- |
-| Windows | `Zaapy_1.3.0_x64-setup.exe`                           |
-| macOS   | `Zaapy_1.3.0_universal.dmg` (Intel et Apple Silicon)  |
+| Système | Fichier                                                  |
+| ------- | -------------------------------------------------------- |
+| Windows | `Zaapy_<version>_x64-setup.exe`                          |
+| macOS   | `Zaapy_<version>_universal.dmg` (Intel et Apple Silicon) |
+
+Les changements de chaque version sont listés sur sa page de release.
 
 Zaapy n'est pas signé — les certificats coûtent plus cher chaque année que ce
 projet gratuit ne rapporte — donc les deux systèmes vous avertiront au premier
@@ -77,6 +79,10 @@ même façon. Désactivez-les avec **/zaap** dans les réglages.
 Quand une nouvelle version sort, Zaapy le signale au démarrage et ajoute
 **Update to…** au menu de son icône (zone de notification ou barre des menus).
 Rien n'est installé tant que vous n'avez pas cliqué.
+
+La version installée est affichée en haut du menu de l'icône et en bas des
+réglages. Joignez le fichier de log du jour (**Open log folder**) à un
+signalement de bug : il commence par la version et le système.
 
 ## Confidentialité
 
