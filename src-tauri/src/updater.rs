@@ -20,15 +20,17 @@ pub fn check<R: TauriRuntime>(app: &AppHandle<R>) {
         };
         match update {
             Ok(Some(update)) => offer(&app, &update.version),
-            Ok(None) => tracing::info!("Zaapy is up to date"),
+            Ok(None) => tracing::info!(current = %current(&app), "Zaapy is up to date"),
             // Offline, GitHub down: nothing the user needs to hear about.
-            Err(error) => tracing::warn!(%error, "could not check for updates"),
+            Err(error) => {
+                tracing::warn!(current = %current(&app), %error, "could not check for updates")
+            }
         }
     });
 }
 
 fn offer<R: TauriRuntime>(app: &AppHandle<R>, version: &str) {
-    tracing::info!(version, "update available");
+    tracing::info!(current = %current(app), available = version, "update available");
     let label = format!("Update to {version}…");
     let added = MenuItem::with_id(app, MENU_ID, label, true, None::<&str>)
         .and_then(|item| app.state::<TrayMenu<R>>().0.insert(&item, 0));
@@ -57,10 +59,17 @@ pub fn install<R: TauriRuntime>(app: &AppHandle<R>) {
         // for days, and a newer release may have come out since.
         let result = async {
             match app.updater()?.check().await? {
-                Some(update) => update
-                    .download_and_install(|_, _| {}, || {})
-                    .await
-                    .map(|_| true),
+                Some(update) => {
+                    tracing::info!(
+                        from = %current(&app),
+                        to = %update.version,
+                        "installing the update"
+                    );
+                    update
+                        .download_and_install(|_, _| {}, || {})
+                        .await
+                        .map(|_| true)
+                }
                 None => Ok(false),
             }
         }
@@ -69,7 +78,7 @@ pub fn install<R: TauriRuntime>(app: &AppHandle<R>) {
             Ok(true) => app.restart(),
             Ok(false) => tracing::info!("no update left to install"),
             Err(error) => {
-                tracing::error!(%error, "update failed");
+                tracing::error!(current = %current(&app), %error, "update failed");
                 notify(&app, &format!("The update failed: {error}"));
                 if let Some(item) = item {
                     let _ = item.set_enabled(true);
@@ -77,6 +86,11 @@ pub fn install<R: TauriRuntime>(app: &AppHandle<R>) {
             }
         }
     });
+}
+
+/// The running version, as the updater compares it against `latest.json`.
+fn current<R: TauriRuntime>(app: &AppHandle<R>) -> String {
+    app.package_info().version.to_string()
 }
 
 fn notify<R: TauriRuntime>(app: &AppHandle<R>, body: &str) {

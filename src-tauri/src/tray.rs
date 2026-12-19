@@ -21,6 +21,16 @@ pub struct TrayMenu<R: TauriRuntime>(pub Menu<R>);
 pub fn build<R: TauriRuntime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let enabled_now = app.state::<Runtime>().config().enabled;
 
+    // Greyed out: it is there to be read, so "which version do I have?" never
+    // needs the log folder.
+    let version = app.package_info().version.to_string();
+    let about = MenuItem::with_id(
+        app,
+        "version",
+        format!("Zaapy {version}"),
+        false,
+        None::<&str>,
+    )?;
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
     let enabled = CheckMenuItem::with_id(
         app,
@@ -34,6 +44,8 @@ pub fn build<R: TauriRuntime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
+            &about,
+            &PredefinedMenuItem::separator(app)?,
             &settings,
             &enabled,
             &PredefinedMenuItem::separator(app)?,
@@ -53,7 +65,7 @@ pub fn build<R: TauriRuntime>(app: &AppHandle<R>) -> tauri::Result<()> {
 
     let toggle = enabled.clone();
     let builder = TrayIconBuilder::with_id("zaapy")
-        .tooltip("Zaapy")
+        .tooltip(format!("Zaapy {version}"))
         .icon(icon)
         .menu(&menu)
         .show_menu_on_left_click(true)

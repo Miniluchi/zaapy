@@ -31,7 +31,17 @@ pub fn run() {
             let log_directory = handle.path().app_log_dir()?;
             app.manage(LogGuard(logging::init(&log_directory)));
 
-            tracing::info!(version = env!("CARGO_PKG_VERSION"), "starting Zaapy");
+            tracing::info!(
+                version = env!("CARGO_PKG_VERSION"),
+                os = std::env::consts::OS,
+                arch = std::env::consts::ARCH,
+                "starting Zaapy"
+            );
+
+            // The settings page is the first place a user looks for the version.
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_title(&format!("Zaapy {}", env!("CARGO_PKG_VERSION")));
+            }
 
             let config_path = handle.path().app_config_dir()?.join("config.json");
             app.manage(runtime::Runtime::new(config_path, log_directory));

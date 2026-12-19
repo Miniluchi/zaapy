@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getVersion } from "@tauri-apps/api/app";
   import { listen } from "@tauri-apps/api/event";
   import { onMount } from "svelte";
 
@@ -13,6 +14,8 @@
   let config = $state<Config | null>(null);
   let status = $state<Status | null>(null);
   let windows = $state<WindowRef[]>([]);
+  /// The installed version, so the user can tell it without opening the log.
+  let version = $state("");
   /// True while the chat-key button is waiting for the user to press a key.
   let capturing = $state(false);
   /// Set when the captured key is one Zaapy cannot play, so the button can say so.
@@ -38,6 +41,7 @@
 
   onMount(() => {
     void load();
+    void getVersion().then((v) => (version = v));
     // Windows open and close without telling us; the panel stays truthful by
     // re-reading the OS rather than caching a snapshot.
     const timer = setInterval(() => void refresh(), 2000);
@@ -296,7 +300,8 @@
 
     <hr />
 
-    <div class="row end">
+    <div class="row footer">
+      <span class="hint">Zaapy {version}</span>
       <button onclick={() => api.openLogFolder()}>Open log folder</button>
     </div>
   {/if}
