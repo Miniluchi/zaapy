@@ -52,8 +52,8 @@ hr {
   gap: 10px;
 }
 
-.row.end {
-  justify-content: flex-end;
+.row.footer {
+  justify-content: space-between;
 }
 
 .label {
